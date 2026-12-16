@@ -151,14 +151,18 @@ function ClaudeKey() {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
-        <Button variant="primary" onClick={() => void save()} disabled={!draft.trim()}>
+        <Button
+          variant="primary"
+          onClick={() => void save().catch(() => setResult({ text: "Couldn't save the key. Try again." }))}
+          disabled={!draft.trim()}
+        >
           Save
         </Button>
         <Button onClick={() => void test()} disabled={busy}>
           Test key
         </Button>
         {keyState?.saved && (
-          <Button variant="ghost" onClick={() => void remove()}>
+          <Button variant="ghost" onClick={() => void remove().catch(() => setResult({ text: "Couldn't remove the key. Try again." }))}>
             Remove key
           </Button>
         )}
@@ -348,7 +352,11 @@ function CompatibleForm({ preset, saved }: { preset: PresetId; saved: ProviderCo
 
   async function removeKey() {
     setNote(null);
-    await sendMessage('clearApiKey', { slot });
+    try {
+      await sendMessage('clearApiKey', { slot });
+    } catch {
+      setNote({ text: "Couldn't remove the key. Try again." });
+    }
     refreshKey();
   }
 

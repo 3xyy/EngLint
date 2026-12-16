@@ -35,13 +35,24 @@ function isCodeOrOptedOut(el: Element): boolean {
   return CODE_LABEL.test(el.getAttribute('aria-label') ?? '') || CODE_LABEL.test(el.getAttribute('role') ?? '');
 }
 
+const SECRET_TOKENS = new Set(['one-time-code', 'current-password', 'new-password']);
+
+/** A box that hides what is typed in it (dots, like a password field) is a secret, whatever its tag. */
+function isMasked(el: Element): boolean {
+  const view = el.ownerDocument.defaultView;
+  if (!view) return false;
+  const security = view.getComputedStyle(el).getPropertyValue('-webkit-text-security').trim();
+  return security !== '' && security !== 'none';
+}
+
 export function isCheckableField(el: Element): boolean {
   if (el.closest('[data-englint="off"]')) return false;
   if (isCodeOrOptedOut(el)) return false;
 
-  // autocomplete is a token list ("billing cc-number"): any card or one-time-code token skips the field.
+  // autocomplete is a token list ("billing cc-number"): any card, password or one-time-code token skips the field.
   const tokens = (el.getAttribute('autocomplete') ?? '').toLowerCase().split(/\s+/);
-  if (tokens.some((t) => t.startsWith('cc-') || t === 'one-time-code')) return false;
+  if (tokens.some((t) => t.startsWith('cc-') || SECRET_TOKENS.has(t))) return false;
+  if (isMasked(el)) return false;
 
   const tag = el.tagName.toLowerCase();
   if (tag === 'input') return false;

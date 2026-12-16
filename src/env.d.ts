@@ -9,4 +9,6 @@ interface ImportMetaEnv {
   readonly ENGLINT_E2E: boolean;
   /** Build-time: this build's id ('e2e' in the e2e build), also written to build-id.txt (dev self-reload). */
   readonly ENGLINT_BUILD_ID: string;
+  /** Build-time: true in the Chrome Web Store package (`npm run zip`). */
+  readonly ENGLINT_STORE: boolean;
 }

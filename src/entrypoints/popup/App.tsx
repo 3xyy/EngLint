@@ -121,7 +121,7 @@ export function App() {
             Add your API key
           </Button>
         ) : (
-          <Button variant="primary" className="popup-main" onClick={() => void browser.sidePanel.open({ tabId })}>
+          <Button variant="primary" className="popup-main" onClick={() => void browser.sidePanel.open({ tabId }).then(() => window.close(), () => {})}>
             Open panel
           </Button>
         )

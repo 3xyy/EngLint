@@ -340,6 +340,9 @@ describe('check service', () => {
     const run = vi.fn<Run>(async () => { throw apiErrWith(400, NO_CREDIT); });
     const { svc } = setup(run);
     expect((await svc.check(req([{ hash: 'a', text: 'a' }]))).status).toBe('out_of_credit');
+    // Every keystroke would fail the same way: later checks wait out the pause without calling.
+    expect((await svc.check(req([{ hash: 'b', text: 'b' }]))).status).toBe('out_of_credit');
+    expect(run).toHaveBeenCalledTimes(1);
   });
   it('classifies billing wording case-insensitively; other 400s stay bad_response', () => {
     expect(statusFromError(apiErrWith(400, NO_CREDIT))).toBe('out_of_credit');

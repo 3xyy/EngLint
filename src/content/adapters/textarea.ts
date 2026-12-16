@@ -1,3 +1,4 @@
+import { scrollMovesText } from '../overlay/anchor';
 import type { EditorAdapter } from './types';
 
 const MIRROR_STYLES = [
@@ -240,7 +241,10 @@ export function createTextareaAdapter(el: HTMLTextAreaElement, fieldId: string):
       if (disposed) return () => {};
       const offs = [
         listen(el, 'scroll', () => cb(el)),
-        listen(window, 'scroll', (e) => cb(e.target), { capture: true }),
+        // A scroller elsewhere on the page (a feed, a carousel) can't move this field's text: no re-measure.
+        listen(window, 'scroll', (e) => {
+          if (e.target && scrollMovesText(e.target, el)) cb(e.target);
+        }, { capture: true }),
         listen(window, 'resize', () => cb()),
       ];
       let ro: ResizeObserver | null = null;
@@ -259,7 +263,9 @@ export function createTextareaAdapter(el: HTMLTextAreaElement, fieldId: string):
     },
 
     isAlive() {
-      if (!el.isConnected) return false;
+      // A box the page locked (disabled while a message sends, made read-only) can't take an edit: like a
+      // contenteditable that stops being editable, it is let go, and attached afresh when focused again.
+      if (!el.isConnected || el.disabled || el.readOnly) return false;
       if (el.getClientRects().length > 0) return true;
       // No layout engine (happy-dom): fall back to connection alone.
       return document.body.getClientRects().length === 0;

@@ -108,6 +108,13 @@ describe('textarea adapter', () => {
     cb.mockClear();
     window.dispatchEvent(new Event('resize'));
     expect(cb.mock.calls).toEqual([[]]);
+    cb.mockClear();
+    // A scroller beside the field (a feed, a carousel) can't move its text: no call.
+    const feed = document.createElement('div');
+    document.body.appendChild(feed);
+    feed.dispatchEvent(new Event('scroll'));
+    expect(cb).not.toHaveBeenCalled();
+    feed.remove();
   });
 
   it('onLayoutChange fires on textarea scroll, window resize and unsubscribes', () => {
@@ -151,6 +158,17 @@ describe('textarea adapter', () => {
     expect(cb).not.toHaveBeenCalled();
     ta.remove();
     expect(a.isAlive()).toBe(false);
+  });
+
+  it('isAlive is false while the page has the box disabled or read-only', () => {
+    const a = createTextareaAdapter(ta, 'f1');
+    ta.disabled = true;
+    expect(a.isAlive()).toBe(false);
+    ta.disabled = false;
+    ta.readOnly = true;
+    expect(a.isAlive()).toBe(false);
+    ta.readOnly = false;
+    expect(a.isAlive()).toBe(true);
   });
 
   it('readonly returns false without changing value', async () => {

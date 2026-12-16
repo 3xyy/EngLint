@@ -237,11 +237,14 @@ describe('contenteditable adapter', () => {
     root.dispatchEvent(new Event('scroll'));
     expect(cb).toHaveBeenCalledWith(root);
     cb.mockClear();
-    const other = document.createElement('div');
-    document.body.appendChild(other);
-    other.dispatchEvent(new Event('scroll')); // capture on window
-    expect(cb.mock.calls).toEqual([[other]]);
+    document.body.dispatchEvent(new Event('scroll')); // a box around the field, heard by capture on window
+    expect(cb.mock.calls).toEqual([[document.body]]);
     cb.mockClear();
+    const other = document.createElement('div'); // a scroller beside the field can't move its text
+    document.body.appendChild(other);
+    other.dispatchEvent(new Event('scroll'));
+    expect(cb).not.toHaveBeenCalled();
+    other.remove();
     window.dispatchEvent(new Event('resize'));
     expect(cb.mock.calls).toEqual([[]]);
   });

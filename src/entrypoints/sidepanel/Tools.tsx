@@ -247,8 +247,8 @@ export function Tools({
     if (t === seq.current) setView(next);
   }
 
-  // The stash: the menu or the shortcut sent a selection here. It fills the text once; its request runs only
-  // while fresh, and is dropped from the stash so a reopened panel doesn't send it again.
+  // The stash: the menu or the shortcut sent a selection here. A fresh one fills the text once and runs its
+  // request; it is then removed, so a panel reopened later doesn't bring back old (maybe private) text.
   useEffect(() => {
     if (tabId === null) return;
     const key = toolsStashKey(tabId);
@@ -256,12 +256,11 @@ export function Tools({
     const take = (stash: ToolsStash | null) => {
       if (!live || !stash || taken.current.has(stash.at)) return;
       taken.current.add(stash.at);
+      void storage.removeItem(key).catch(() => {});
+      if (Date.now() - stash.at >= STASH_FRESH_MS) return;
       setText(stash.text);
-      const fresh = Date.now() - stash.at < STASH_FRESH_MS;
-      if (fresh) latest.current.onStash?.();
-      if (!stash.request) return;
-      void storage.setItem<ToolsStash>(key, { text: stash.text, at: stash.at }).catch(() => {});
-      if (fresh) void run(stash.request, stash.text);
+      latest.current.onStash?.();
+      if (stash.request) void run(stash.request, stash.text);
     };
     void storage.getItem<ToolsStash>(key).then(take, () => {});
     const unwatch = storage.watch<ToolsStash>(key, take);

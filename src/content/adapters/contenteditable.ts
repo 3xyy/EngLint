@@ -1,3 +1,4 @@
+import { scrollMovesText } from '../overlay/anchor';
 import { buildTextMap, plainSpaces, type TextMap } from './text-map';
 import type { EditorAdapter, MeasureOptions } from './types';
 
@@ -334,7 +335,10 @@ export function createContentEditableAdapter(root: HTMLElement, fieldId: string)
       if (disposed) return () => {};
       const offs = [
         listen(root, 'scroll', () => cb(root)),
-        listen(window, 'scroll', (e) => cb(e.target), { capture: true }),
+        // A scroller elsewhere on the page (a feed, a carousel) can't move this field's text: no re-measure.
+        listen(window, 'scroll', (e) => {
+          if (e.target && scrollMovesText(e.target, root)) cb(e.target);
+        }, { capture: true }),
         listen(window, 'resize', () => cb()),
       ];
       let ro: ResizeObserver | null = null;

@@ -15,7 +15,11 @@ export interface EditorAdapter {
   rectsFor(start: number, end: number, opts?: MeasureOptions): Promise<DOMRect[]>; // viewport coordinates
   /** Optional batch form: one entry per range, in input order, measured in a single layout pass where possible. */
   rectsForMany?(ranges: { start: number; end: number }[], opts?: MeasureOptions): Promise<DOMRect[][]>;
-  replace(start: number, end: number, text: string): Promise<boolean>; // true only if a re-read confirms it
+  /**
+   * True only if a re-read confirms it. `expected`: the text the span held when it was located; an adapter
+   * whose replace reads the text again first (Docs, a round trip away) refuses if a keystroke changed it.
+   */
+  replace(start: number, end: number, text: string, expected?: string): Promise<boolean>;
   select(start: number, end: number): Promise<void>;
   /**
    * Optional: the collapsed caret's offset in getText()'s text, or null (a selection, or no caret in the field).

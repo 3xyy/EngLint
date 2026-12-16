@@ -58,8 +58,9 @@ async function recordPanelOpen(outcome: { opened: boolean; error?: string }): Pr
 }
 
 export default defineBackground(() => {
-  // Unpacked installs pick up a new `npm run build` by themselves (never in the store or e2e builds).
-  void startDevReload({
+  // Unpacked installs pick up a new `npm run build` by themselves (never in the store or e2e builds; the store
+  // package has no alarms permission).
+  if (!import.meta.env.ENGLINT_STORE) void startDevReload({
     running: import.meta.env.ENGLINT_BUILD_ID,
     isUnpacked: async () => (await browser.management.getSelf()).installType === 'development',
     // build-id.txt is written after the bundle, so it isn't in WXT's typed list of public paths.

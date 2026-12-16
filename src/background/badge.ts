@@ -46,9 +46,10 @@ export function refreshBadge(tabId: number): Promise<void> {
   return afterTabUpdates(async () => {
     const [state, off] = await Promise.all([getTabState(tabId), isTabOff(tabId)]);
     const { text, color } = tabBadge(state, off);
+    // The tab may have closed since the update was queued: nothing left to draw on.
     await Promise.all([
       browser.action.setBadgeText({ tabId, text }),
       browser.action.setBadgeBackgroundColor({ tabId, color }),
-    ]);
+    ]).catch(() => {});
   });
 }

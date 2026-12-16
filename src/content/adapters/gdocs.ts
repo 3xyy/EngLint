@@ -293,12 +293,14 @@ export function createGdocsAdapter(
 
     rectsForMany: measureRanges,
 
-    async replace(start, end, text) {
+    async replace(start, end, text, expected) {
       try {
         if (disposed || end < start) return false;
         const target = editable();
         if (!target) return false;
         const before = await getText();
+        // The writer typed since the span was located: its offsets now point at other words.
+        if (expected !== undefined && before.slice(start, end) !== expected) return false;
         let range = { start: clamp(start, before.length), end: clamp(end, before.length) };
         let insert = text;
         if (insert === '') ({ range, insert } = widenDeletion(before, range));

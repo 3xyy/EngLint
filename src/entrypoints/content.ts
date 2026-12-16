@@ -28,11 +28,13 @@ export default defineContentScript({
     function onFocusField(el: Element) {
       const isTextarea = el instanceof HTMLTextAreaElement;
       if (!isTextarea && !(el instanceof HTMLElement && el.isContentEditable)) return;
+      const known = fields.get(el);
       const f = fields.attach(el, (fieldId) =>
         isTextarea ? createTextareaAdapter(el, fieldId) : createContentEditableAdapter(el as HTMLElement, fieldId),
       );
       fields.report(f, true); // the panel follows focus
       fields.focused(f); // a layer the page kept removing is tried again
+      if (known) void f.session.resync(); // its text may have changed while it was out of focus
     }
 
     // Keyboard "focus" on an issue: the caret moved inside an underlined span.

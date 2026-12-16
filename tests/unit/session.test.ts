@@ -127,6 +127,33 @@ describe('FieldSession', () => {
     session.dispose();
   });
 
+  it('resync: text a script changed with no input event drops stale issues and is checked again', async () => {
+    const { session, adapter, sent } = setup('Teh cat.', byText({ 'Teh cat.': [raw({})] }));
+    session.start();
+    await session.checkNow();
+    expect(session.issues()).toHaveLength(1);
+    adapter.text = ''; // a chat box cleared after Send: no input event
+    await session.resync();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(session.issues()).toEqual([]);
+    adapter.text = 'A dog.';
+    await session.resync();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(sent.at(-1)!.paragraphs.map((p) => p.text)).toEqual(['A dog.']);
+    session.dispose();
+  });
+
+  it('resync: unchanged text sends nothing', async () => {
+    const { session, sent } = setup('Teh cat.', byText({ 'Teh cat.': [raw({})] }));
+    session.start();
+    await session.checkNow();
+    await session.resync();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(sent).toHaveLength(1);
+    expect(session.issues()).toHaveLength(1);
+    session.dispose();
+  });
+
   it('sends only changed paragraphs', async () => {
     const { session, adapter, sent } = setup('Teh cat.\nA dog.', byText({ 'Teh cat.': [raw({})] }));
     await session.checkNow();

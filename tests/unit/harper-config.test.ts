@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { Dialect as HarperDialect, LocalLinter, type StructuredLintConfig } from 'harper.js';
-import { slimBinary } from 'harper.js/slimBinary';
+// The inlined copy of the same slim binary: harper.js reads the file one via URL.pathname, which breaks on Windows.
+import { slimBinaryInlined as slimBinary } from 'harper.js/slimBinaryInlined';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   HARPER_CAPITALIZATION_RULES,

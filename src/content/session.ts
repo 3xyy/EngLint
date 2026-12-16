@@ -154,7 +154,7 @@ export class FieldSession {
     try {
       const issue = await this.relocate(issueId);
       if (!issue || issue.replacement === null) return false;
-      const replaced = await this.adapter.replace(issue.start, issue.end, issue.replacement);
+      const replaced = await this.adapter.replace(issue.start, issue.end, issue.replacement, issue.original);
       this.textChanged();
       if (!replaced) return false;
       await this.reanchor([issue]);
@@ -220,6 +220,17 @@ export class FieldSession {
     if (this.disposed) return;
     this.relocateQuietly();
     this.scheduleHarper();
+  }
+
+  /**
+   * The field gained focus again. A page script may have changed its text with no input event (a chat box
+   * cleared after Send, a draft restored): if it no longer matches what the issues were found in, it is treated
+   * as an input, so stale underlines move or go and the new text is checked.
+   */
+  async resync(): Promise<void> {
+    if (this.disposed || !this.answered || this.running) return;
+    const text = await this.adapter.getText().catch(() => null);
+    if (text !== null && !this.disposed && text !== this.currentText) this.onInput();
   }
 
   dispose(): void {

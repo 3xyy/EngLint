@@ -73,7 +73,7 @@ Most writing assistants lock their best suggestions behind a subscription and se
 
 ## Install
 
-EngLint isn't on the Chrome Web Store yet. Build it from source:
+EngLint is on its way to the Chrome Web Store. Until it's listed, build it from source:
 
 ```bash
 git clone https://github.com/3xyy/EngLint.git
@@ -101,6 +101,8 @@ Spending is computed from each response's real token usage. Enter a model's pric
 - **Your text** goes only to the provider you chose, and only to check it. Local checks never leave the browser.
 - **No telemetry** and no typing logs. Settings stay on your machine.
 
+The full policy is in [PRIVACY.md](PRIVACY.md).
+
 ## Development
 
 ```bash
@@ -109,7 +111,10 @@ npm test           # unit tests (Vitest)
 npm run typecheck  # TypeScript, strict
 npm run e2e        # end-to-end tests (Playwright, against a local mock API)
 npm run build      # production build in .output/chrome-mv3
+npm run zip        # Chrome Web Store package in .output-store
 ```
+
+Store listing copy, permission justifications and images are in [`store/`](store/LISTING.md); `node scripts/store-assets.mjs` re-renders the images.
 
 Quality evals in `evals/` measure suggestion precision, rewrite quality and review accuracy against the real Claude API. They read `ANTHROPIC_API_KEY` from a local `.env` file, and each run costs a few cents.
 

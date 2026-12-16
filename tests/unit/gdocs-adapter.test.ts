@@ -186,6 +186,19 @@ describe('replace', () => {
     expect(elapsed).toBeLessThanOrEqual(150);
   });
 
+  it('refuses, pasting nothing, when the span no longer holds the expected text (the writer typed)', async () => {
+    const docs = fakeDocs();
+    const { el, pastes } = editableFor(docs.state);
+    const adapter = adapterFor(docs, { editable: () => el });
+    const held = docs.state.text.slice(19, 22);
+    const { value } = await timed(adapter.replace(19, 22, 'have', held === 'has' ? 'hsa' : 'has'));
+    expect(value).toBe(false);
+    expect(pastes).toEqual([]);
+    expect(docs.bridge.setSelection).not.toHaveBeenCalled();
+    const ok = await timed(adapter.replace(19, 22, 'have', held));
+    expect(ok.value).toBe(true);
+  });
+
   it('turns leading and trailing spaces into NBSP so Docs keeps them, and verifies after normalizing', async () => {
     const docs = fakeDocs('\u0003Hello,world\n');
     const { el, pastes } = editableFor(docs.state);

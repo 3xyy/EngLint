@@ -3,9 +3,14 @@ import { describe, expect, it } from 'vitest';
 import config from '../../wxt.config';
 
 describe('manifest', () => {
-  it('manifest description is set', () => {
+  it('manifest description is set and fits the store summary (at most 132 characters)', () => {
     const manifest = config.manifest as { description?: string };
-    expect(manifest.description).toBe('A linter for English.');
+    expect(manifest.description).toMatch(/^Grammar and style checks as you type/);
+    expect(manifest.description!.length).toBeLessThanOrEqual(132);
+  });
+
+  it('the development build pins its id with a key (the store package leaves it out)', () => {
+    expect((config.manifest as { key?: string }).key).toBe(readFileSync('extension-key.pub.txt', 'utf8').trim());
   });
 
   it('asks for the context menu (an inclusion check; the dev self-reload keeps alarms)', () => {

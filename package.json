@@ -1,11 +1,13 @@
 {
   "name": "englint",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "wxt",
     "build": "wxt build",
+    "zip": "wxt zip",
+    "postzip": "node scripts/check-no-secrets.mjs .output-store/chrome-mv3",
     "postbuild": "node scripts/check-no-secrets.mjs .output",
     "build:e2e": "ENGLINT_E2E=1 WXT_API_BASE_URL=http://127.0.0.1:4010 wxt build && node scripts/check-no-secrets.mjs .output-e2e",
     "test": "vitest run",

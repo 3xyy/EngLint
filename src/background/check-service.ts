@@ -76,7 +76,8 @@ export function checkFromSender(service: CheckService, req: CheckRequest, sender
 export function createCheckService(deps: CheckServiceDeps): CheckService {
   // In-memory only; a service-worker restart forgets both, which is acceptable.
   let invalidKey: string | null = null;
-  let pause: { until: number; status: CheckStatus } | null = null;
+  // A pause belongs to the provider that answered: switching providers in Settings lifts it.
+  let pause: { until: number; status: CheckStatus; via: string } | null = null;
 
   async function check(req: CheckRequest, ctx: CheckContext = {}): Promise<CheckResponse> {
     const unique = [...new Map(req.paragraphs.map((p) => [p.hash, p])).values()];
@@ -116,7 +117,7 @@ export function createCheckService(deps: CheckServiceDeps): CheckService {
     if (invalidKey !== null && invalidKey !== key) invalidKey = null;
     if (invalidKey !== null) return done('key_invalid');
     if (await isOverCap(deps.now())) return done('paused_cap');
-    if (pause && deps.now().getTime() < pause.until) return done(pause.status);
+    if (pause && pause.via === via && deps.now().getTime() < pause.until) return done(pause.status);
     if (uncached.length === 0) return done('ok');
     if (await endpointBlocked(deps, provider)) return done('endpoint_blocked');
 
@@ -153,8 +154,10 @@ export function createCheckService(deps: CheckServiceDeps): CheckService {
         }
         statuses.push(status);
         if (status === 'key_invalid') invalidKey = key;
-        if (status === 'rate_limited' || status === 'overloaded') {
-          pause = { until: deps.now().getTime() + PAUSE_MS, status };
+        // Out of credit fails the same way on every keystroke until the writer tops up: wait a while. (Offline doesn't
+        // pause, so checks resume as soon as the connection is back.)
+        if (status === 'rate_limited' || status === 'overloaded' || status === 'out_of_credit') {
+          pause = { until: deps.now().getTime() + PAUSE_MS, status, via };
         }
         // Retrying the remaining batches would fail the same way.
         if (status !== 'bad_response') stop = true;

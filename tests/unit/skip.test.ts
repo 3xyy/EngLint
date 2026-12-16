@@ -32,6 +32,24 @@ describe('isCheckableField', () => {
     expect(isCheckableField(mk('<textarea id="t" autocomplete="one-time-code"></textarea>'))).toBe(false);
     expect(isCheckableField(mk('<textarea id="t" autocomplete="off"></textarea>'))).toBe(true);
   });
+  it('password autocomplete tokens are skipped', () => {
+    expect(isCheckableField(mk('<textarea id="t" autocomplete="current-password"></textarea>'))).toBe(false);
+    expect(isCheckableField(mk('<div id="t" contenteditable autocomplete="new-password"></div>'))).toBe(false);
+  });
+  it('a box that masks what is typed (-webkit-text-security) is skipped', () => {
+    const el = mk('<textarea id="t"></textarea>');
+    const real = window.getComputedStyle;
+    window.getComputedStyle = ((e: Element) => {
+      const cs = real(e);
+      return { getPropertyValue: (p: string) => (p === '-webkit-text-security' ? 'disc' : cs.getPropertyValue(p)) } as CSSStyleDeclaration;
+    }) as typeof window.getComputedStyle;
+    try {
+      expect(isCheckableField(el)).toBe(false);
+    } finally {
+      window.getComputedStyle = real;
+    }
+    expect(isCheckableField(el)).toBe(true);
+  });
   it('autocomplete is read token by token', () => {
     expect(isCheckableField(mk('<textarea id="t" autocomplete="billing cc-number"></textarea>'))).toBe(false);
     expect(isCheckableField(mk('<textarea id="t" autocomplete="section-a  shipping\tcc-exp"></textarea>'))).toBe(false);
